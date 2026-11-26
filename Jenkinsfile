@@ -67,16 +67,17 @@ pipeline {
     }
   }
   post {
+    success {
+      echo "Build ${env.BUILD_NUMBER} OK: api y cliente construidos y comunicándose"
+    }
     failure {
       sh 'mkdir -p reportes; docker compose logs --no-color > reportes/logs.txt 2>&1 || true'
       echo 'El pipeline falló: revisa la etapa en rojo y reportes/logs.txt'
     }
-    always {
+    cleanup {
+      // cleanup corre de último: primero se guardan los reportes y luego se apaga el compose
       archiveArtifacts artifacts: 'reportes/**', allowEmptyArchive: true
       sh 'docker compose down -v --remove-orphans || true'
-    }
-    success {
-      echo "Build ${env.BUILD_NUMBER} OK: api y cliente construidos y comunicándose"
     }
   }
 }
