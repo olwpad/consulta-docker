@@ -1,0 +1,34 @@
+# Configuration as Code: Jenkins queda listo sin asistente y con el job del proyecto ya creado
+jenkins:
+  systemMessage: "Jenkins del proyecto consulta-docker (Integración Continua, Entrega 2)."
+  numExecutors: 1
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_ID:-estudiante}"
+          password: "${JENKINS_ADMIN_PASSWORD:-cambiar-esta-clave}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+unclassified:
+  location:
+    url: "http://localhost:8080/"
+jobs:
+  - script: >
+      pipelineJob('consulta-docker') {
+        description('Construye y prueba los contenedores api y cliente de la Entrega 1. Se dispara solo con Poll SCM.')
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('${REPO_URL:-https://github.com/olwpad/consulta-docker.git}') }
+                branch('*/${REPO_BRANCH:-main}')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(false)
+          }
+        }
+      };
+      queue('consulta-docker')
