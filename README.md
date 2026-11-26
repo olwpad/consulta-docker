@@ -138,3 +138,17 @@ docker compose down -v
 - Luis Ortiz Vasquez
 - Diana Paola Quiroz Pirazan
 - Cristian Camilo Tobon Gallan
+
+## Integración continua con Jenkins
+
+El `Jenkinsfile` de la raíz define el pipeline: **Checkout** → **Build** (`docker compose build` de `api` y `cliente`) → **Test** (levanta el compose y comprueba que el cliente llega a la API por `http://api:8000`). El bloque `post` guarda los reportes en `reportes/` y apaga los contenedores. Jenkins revisa el repositorio cada 2 minutos (Poll SCM) y lanza el build solo cuando hay commits nuevos.
+
+El servidor Jenkins está en `jenkins/` y se configura como código (JCasC): plugins, usuario, credencial `github-token` y el job `consulta-docker`.
+
+```bash
+cd jenkins
+cp .env.example .env   # poner la clave de Jenkins y el token de GitHub (solo lectura)
+docker compose up -d --build
+```
+
+Luego se entra a http://localhost:8080. El pipeline usa los nombres `consulta-api` y `consulta-cliente` y el puerto 8000, así que el stack local tiene que estar apagado mientras corre.
