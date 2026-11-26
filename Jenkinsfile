@@ -5,6 +5,10 @@ pipeline {
     // Jenkins revisa GitHub cada ~2 min y lanza el build si hay commits nuevos (sin "Construir ahora")
     pollSCM('H/2 * * * *')
   }
+  environment {
+    // Proyecto propio: el down -v del pipeline no toca el volumen del stack local de desarrollo
+    COMPOSE_PROJECT_NAME = 'consulta-ci'
+  }
   options {
     buildDiscarder(logRotator(numToKeepStr: '20'))
     timeout(time: 15, unit: 'MINUTES')
