@@ -12,39 +12,39 @@ pipeline {
   options {
     buildDiscarder(logRotator(numToKeepStr: '20'))
     timeout(time: 15, unit: 'MINUTES')
+    skipDefaultCheckout(true)   // el checkout se hace en la etapa Checkout
     disableConcurrentBuilds()   // container_name y puerto 8000 son fijos: un build a la vez
   }
   stages {
-    stage('Preparar') {
+    stage('Checkout') {
       steps {
+        checkout scm
+        sh 'git log -1 --pretty="Commit %h de %an: %s"'
+      }
+    }
+    stage('Build') {
+      steps {
+        // Construye las imágenes de los dos servicios de la Entrega 1: api y cliente
         sh '''
           cp .env.example .env
           docker version --format 'Docker {{.Server.Version}}'
           docker compose version
           docker compose config --quiet
-          mkdir -p reportes
+          docker compose build
+          docker image ls --filter reference='consulta-ci-*'
         '''
       }
     }
-    stage('Construir imágenes') {
+    stage('Test') {
       steps {
-        sh 'docker compose build'
-      }
-    }
-    stage('Levantar servicios') {
-      steps {
-        // --wait espera a que el healthcheck de la api esté "healthy"
-        sh '''
-          docker compose up -d --wait
-          docker compose ps
-        '''
-      }
-    }
-    stage('Probar comunicación') {
-      steps {
+        // Levanta el compose (--wait espera el healthcheck de la api) y prueba cliente -> api por nombre de servicio
         sh '''
           set -e
-          echo "== 1. cliente -> api: health"
+          mkdir -p reportes
+          docker compose up -d --wait
+          docker compose ps
+
+          echo "== 1. cliente -> http://api:8000/health"
           docker compose exec -T cliente python client.py health | tee reportes/health.json
           grep -q '"ok"' reportes/health.json
 
@@ -68,7 +68,7 @@ pipeline {
   }
   post {
     failure {
-      sh 'docker compose logs --no-color > reportes/logs.txt 2>&1 || true'
+      sh 'mkdir -p reportes; docker compose logs --no-color > reportes/logs.txt 2>&1 || true'
       echo 'El pipeline falló: revisa la etapa en rojo y reportes/logs.txt'
     }
     always {
