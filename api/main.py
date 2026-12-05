@@ -71,7 +71,7 @@ def list_items() -> list[dict[str, Any]]:
     return [serialize(row) for row in rows]
 
 
-@app.get("/items/{item_id}")
+@app.get("/item/{item_id}")
 def get_item(item_id: int) -> dict[str, Any]:
     with connection() as conn:
         row = conn.execute(
