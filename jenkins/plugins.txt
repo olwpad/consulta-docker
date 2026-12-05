@@ -1,6 +1,7 @@
 workflow-aggregator
 git
 github
+junit
 configuration-as-code
 job-dsl
 pipeline-graph-view

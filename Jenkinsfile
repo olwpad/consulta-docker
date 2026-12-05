@@ -44,6 +44,13 @@ pipeline {
           docker compose up -d --wait
           docker compose ps
 
+          echo "== 0. pytest dentro del cliente (reporte JUnit)"
+          docker compose cp client/test_cliente.py cliente:/app/test_cliente.py
+          FALLO=0
+          docker compose exec -T cliente sh -c "pip install -q --root-user-action=ignore pytest && python -m pytest -v --junitxml=/tmp/junit.xml" || FALLO=1
+          docker compose cp cliente:/tmp/junit.xml reportes/junit.xml || true
+          [ "$FALLO" = 0 ]
+
           echo "== 1. cliente -> http://api:8000/health"
           docker compose exec -T cliente python client.py health | tee reportes/health.json
           grep -q '"ok"' reportes/health.json
@@ -76,6 +83,7 @@ pipeline {
     }
     cleanup {
       // cleanup corre de último: primero se guardan los reportes y luego se apaga el compose
+      junit testResults: 'reportes/junit.xml', allowEmptyResults: true
       archiveArtifacts artifacts: 'reportes/**', allowEmptyArchive: true
       sh 'docker compose down -v --remove-orphans || true'
     }
