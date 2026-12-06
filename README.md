@@ -115,6 +115,8 @@ Esto sirve para probar la API, pero la comunicación entre contenedores se demue
 
 El workflow `.github/workflows/ci.yml` corre en cada push y en cada pull request. Crea el `.env` desde `.env.example`, construye y levanta los contenedores, espera el healthcheck, crea un dato desde el cliente, lo consulta por su `id` y al final apaga todo con `docker compose down -v`.
 
+CircleCI (`.circleci/config.yml`) hace el mismo flujo en cada push en una máquina virtual de CircleCI y además corre las pruebas `client/test_cliente.py` con pytest dentro del contenedor cliente; el reporte queda en la pestaña *Tests* del job.
+
 ## Flujo de ramas
 
 `main` tiene la versión entregada y `develop` es la rama de integración. Cada parte del proyecto se trabajó en su propia rama (`feature/api`, `feature/cliente`, `feature/docker-compose`, `feature/ci`) y entró a `develop` por pull request. Ninguna de las dos ramas principales acepta commits directos.
