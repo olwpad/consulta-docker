@@ -3,6 +3,16 @@
 Todos los cambios importantes del proyecto se registran aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [3.0.1] - 2026-12-06 (Demostración de la sustentación)
+
+### Cambiado
+- La API reporta la versión 3.0.1 (`api/main.py`). Es el cambio de la demostración del video: entró por el PR #16, Jenkins lo construyó solo (build #13, disparado por Poll SCM) y GitHub Actions y CircleCI pasaron en verde.
+
+### Añadido
+- `docs/arquitectura.md`: arquitectura del proyecto (Erica López, PR #12 y #13).
+- `jenkins/README.md`: cómo levantar el servidor Jenkins (Diana Quiroz, PR #14 y #15).
+- README: imágenes publicadas en GHCR, historial de versiones y estructura actualizada.
+
 ## [3.0.0] - 2026-12-05 (Entrega final)
 
 ### Añadido
@@ -38,6 +48,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Corregido
 - docker compose funciona sin archivo `.env` (valores por defecto en las variables).
 
+[3.0.1]: https://github.com/olwpad/consulta-docker/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/olwpad/consulta-docker/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/olwpad/consulta-docker/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/olwpad/consulta-docker/releases/tag/v1.0.0
