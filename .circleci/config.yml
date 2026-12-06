@@ -1,0 +1,42 @@
+# CircleCI: construye la api y el cliente y prueba que se comunican por red_consulta (igual que Jenkins y GitHub Actions)
+version: 2.1
+
+jobs:
+  build-and-test:
+    machine:
+      image: ubuntu-2404:current   # VM con Docker y docker compose
+    steps:
+      - checkout
+      - run:
+          name: Crear .env desde .env.example
+          command: cp .env.example .env
+      - run:
+          name: Construir y levantar los contenedores
+          command: docker compose up -d --build --wait
+      - run:
+          name: Pruebas pytest dentro del cliente (cliente -> http://api:8000)
+          command: |
+            mkdir -p reportes
+            docker compose cp client/test_cliente.py cliente:/app/test_cliente.py
+            FALLO=0
+            docker compose exec -T cliente sh -c "pip install -q --root-user-action=ignore pytest && python -m pytest -v --junitxml=/tmp/junit.xml" || FALLO=1
+            docker compose cp cliente:/tmp/junit.xml reportes/junit.xml || true
+            exit $FALLO
+      - run:
+          name: Comprobar red_consulta
+          command: docker network inspect red_consulta --format '{{range .Containers}}{{.Name}} {{end}}'
+      - run:
+          name: Logs si falla
+          command: docker compose logs
+          when: on_fail
+      - store_test_results:
+          path: reportes
+      - run:
+          name: Apagar
+          command: docker compose down -v
+          when: always
+
+workflows:
+  ci:
+    jobs:
+      - build-and-test

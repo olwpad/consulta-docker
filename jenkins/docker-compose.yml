@@ -1,0 +1,31 @@
+# Levantar: docker compose up -d --build     Apagar: docker compose down (down -v borra jenkins_home)
+name: jenkins-consulta   # nombre propio: no reutiliza volúmenes de otros Jenkins del equipo
+services:
+  jenkins:
+    build: .
+    image: jenkins-consulta:lts
+    container_name: jenkins-consulta
+    ports:
+      - "8080:8080"
+    environment:
+      JAVA_OPTS: >-
+        -Djenkins.install.runSetupWizard=false
+        -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
+      JENKINS_ADMIN_ID: ${JENKINS_ADMIN_ID:-estudiante}
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:-cambiar-esta-clave}
+      REPO_URL: ${REPO_URL:-https://github.com/olwpad/consulta-docker.git}
+      REPO_BRANCH: ${REPO_BRANCH:-main}
+      GITHUB_USER: ${GITHUB_USER:-olwpad}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-sin-token}
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      # Jenkins usa el Docker del equipo anfitrión para construir y levantar api y cliente
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Plan B sin GitHub: REPO_URL=file:///repo-local
+      - ..:/repo-local:ro
+    group_add:
+      - "0"
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:
