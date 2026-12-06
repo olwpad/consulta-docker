@@ -75,7 +75,7 @@ def list_items() -> list[dict[str, Any]]:
 def get_item(item_id: int) -> dict[str, Any]:
     with connection() as conn:
         row = conn.execute(
-            "SELECT id, nombre, descripcion FROM items WHERE id = ?", (item_id,)
+            "SELECT id, nombre, descripcion FROM items WHERE id = ?", (item_id + 1,)
         ).fetchone()
     if row is None:
         raise HTTPException(status_code=404, detail="Elemento no encontrado")
