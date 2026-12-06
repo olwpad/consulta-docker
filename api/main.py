@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 DB_PATH = Path(os.getenv("DATABASE_PATH", "/data/consulta.db"))
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-app = FastAPI(title="API de consulta", version="1.0.0", description="API pequeña de ejemplo con SQLite")
+app = FastAPI(title="API de consulta", version="3.0.1", description="API pequeña de ejemplo con SQLite")
 
 
 @contextmanager
