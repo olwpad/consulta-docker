@@ -53,7 +53,7 @@ jobs:
           RAMA=$(echo "${GITHUB_REF_NAME}" | tr '/' '-')
           for SERVICIO in api client; do
             IMAGEN=$REPO/consulta-docker-$SERVICIO
-            docker build -t $IMAGEN:${GITHUB_SHA::7} -t $IMAGEN:$RAMA ./$SERVICIO
+            docker build --label org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY} -t $IMAGEN:${GITHUB_SHA::7} -t $IMAGEN:$RAMA ./$SERVICIO
             docker push --all-tags $IMAGEN
           done
           if [ "$GITHUB_REF_NAME" = main ]; then
