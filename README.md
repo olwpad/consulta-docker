@@ -11,13 +11,20 @@ consulta-docker/
 │   ├── requirements.txt
 │   ├── Dockerfile
 │   └── .dockerignore
-├── client/               # Cliente de consola
+├── client/               # Cliente de consola y pruebas pytest
 │   ├── client.py
+│   ├── test_cliente.py
 │   ├── Dockerfile
 │   └── .dockerignore
+├── jenkins/              # Servidor Jenkins en contenedor (JCasC)
+├── docs/                 # Documentación (arquitectura)
 ├── .github/workflows/
-│   └── ci.yml            # GitHub Actions
+│   └── ci.yml            # GitHub Actions (pruebas y publicación en GHCR)
+├── .circleci/
+│   └── config.yml        # CircleCI
+├── Jenkinsfile           # Pipeline de Jenkins
 ├── docker-compose.yml
+├── CHANGELOG.md          # Historial de versiones
 ├── .env.example
 └── .gitignore
 ```
@@ -116,6 +123,21 @@ Esto sirve para probar la API, pero la comunicación entre contenedores se demue
 El workflow `.github/workflows/ci.yml` corre en cada push y en cada pull request. Crea el `.env` desde `.env.example`, construye y levanta los contenedores, espera el healthcheck, crea un dato desde el cliente, lo consulta por su `id` y al final apaga todo con `docker compose down -v`.
 
 CircleCI (`.circleci/config.yml`) hace el mismo flujo en cada push en una máquina virtual de CircleCI y además corre las pruebas `client/test_cliente.py` con pytest dentro del contenedor cliente; el reporte queda en la pestaña *Tests* del job.
+
+## Imágenes publicadas (GHCR)
+
+Cuando las pruebas pasan en un push, GitHub Actions publica las dos imágenes en GitHub Container Registry. Son públicas:
+
+```bash
+docker pull ghcr.io/olwpad/consulta-docker-api:latest
+docker pull ghcr.io/olwpad/consulta-docker-client:latest
+```
+
+`latest` corresponde a `main`. Cada push publica además una etiqueta con el nombre de la rama y otra con el commit corto (por ejemplo `2100b2d`).
+
+## Versiones
+
+Los cambios de cada entrega están en [CHANGELOG.md](CHANGELOG.md) y cada versión tiene su tag y su release en GitHub ([releases](https://github.com/olwpad/consulta-docker/releases)): `v1.0.0` (Entrega 1), `v2.0.0` (Jenkins), `v3.0.0` (Entrega final) y `v3.0.1` (demostración de la sustentación).
 
 ## Flujo de ramas
 
