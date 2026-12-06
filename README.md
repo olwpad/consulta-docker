@@ -115,6 +115,8 @@ Esto sirve para probar la API, pero la comunicación entre contenedores se demue
 
 El workflow `.github/workflows/ci.yml` corre en cada push y en cada pull request. Crea el `.env` desde `.env.example`, construye y levanta los contenedores, espera el healthcheck, crea un dato desde el cliente, lo consulta por su `id` y al final apaga todo con `docker compose down -v`.
 
+CircleCI (`.circleci/config.yml`) hace el mismo flujo en cada push en una máquina virtual de CircleCI y además corre las pruebas `client/test_cliente.py` con pytest dentro del contenedor cliente; el reporte queda en la pestaña *Tests* del job.
+
 ## Flujo de ramas
 
 `main` tiene la versión entregada y `develop` es la rama de integración. Cada parte del proyecto se trabajó en su propia rama (`feature/api`, `feature/cliente`, `feature/docker-compose`, `feature/ci`) y entró a `develop` por pull request. Ninguna de las dos ramas principales acepta commits directos.
@@ -138,3 +140,17 @@ docker compose down -v
 - Luis Ortiz Vasquez
 - Diana Paola Quiroz Pirazan
 - Cristian Camilo Tobon Gallan
+
+## Integración continua con Jenkins
+
+El `Jenkinsfile` de la raíz define el pipeline: **Checkout** → **Build** (`docker compose build` de `api` y `cliente`) → **Test** (levanta el compose y comprueba que el cliente llega a la API por `http://api:8000`). El bloque `post` guarda los reportes en `reportes/` y apaga los contenedores. Jenkins revisa el repositorio cada 2 minutos (Poll SCM) y lanza el build solo cuando hay commits nuevos.
+
+El servidor Jenkins está en `jenkins/` y se configura como código (JCasC): plugins, usuario, credencial `github-token` y el job `consulta-docker`.
+
+```bash
+cd jenkins
+cp .env.example .env   # poner la clave de Jenkins y el token de GitHub (solo lectura)
+docker compose up -d --build
+```
+
+Luego se entra a http://localhost:8080. El pipeline usa los nombres `consulta-api` y `consulta-cliente` y el puerto 8000, así que el stack local tiene que estar apagado mientras corre.
