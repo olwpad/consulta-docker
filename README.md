@@ -163,6 +163,8 @@ docker compose down -v
 - Diana Paola Quiroz Pirazan
 - Cristian Camilo Tobon Gallan
 
+Problemas reales encontrados durante el proyecto (causa, solución y prevención): [docs/problemas.md](docs/problemas.md).
+
 ## Integración continua con Jenkins
 
 El `Jenkinsfile` de la raíz define el pipeline: **Checkout** → **Build** (`docker compose build` de `api` y `cliente`) → **Test** (levanta el compose y comprueba que el cliente llega a la API por `http://api:8000`). El bloque `post` guarda los reportes en `reportes/` y apaga los contenedores. Jenkins revisa el repositorio cada 2 minutos (Poll SCM) y lanza el build solo cuando hay commits nuevos.
